@@ -1,0 +1,6 @@
+Invoice for customer Rahul Sharma.
+Customer email is rahul@example.com.
+The customer purchased 2 units of Website Development Service at 15000 rupees per unit.
+GST tax rate is 18 percent.
+Invoice date is 2026-08-20 and payment is due on 2026-09-19.
+Currency is INR.

@@ -1,0 +1,5 @@
+To start the server: 
+python -m uvicorn app.main:app --reload
+
+To Upload Unstructured Files(pdf, csv, txt files)
+curl.exe -X POST "http://127.0.0.1:8000/api/v1/invoices/process" -F "files=@C:\Users\HP\Downloads\invoice_automation_mysql\invoice_automation\unstrucutred_txt_file.txt"
