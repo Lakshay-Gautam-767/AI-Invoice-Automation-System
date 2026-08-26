@@ -9,6 +9,16 @@ from ..config import settings
 
 REQUIRED = {"customer_name", "items"}
 
+def _normalize_tax_rates(data: dict) -> dict:
+    """Normalize decimal fractions such as 0.18 to percentage values such as 18."""
+    for item in data.get("items", []):
+        if item.get("tax_rate") is not None:
+            rate = float(item["tax_rate"])
+            if 0 < rate <= 1:
+                rate *= 100
+            item["tax_rate"] = rate
+    return data
+
 def _json_from_text(text: str) -> dict:
     match = re.search(r"\{.*\}", text, re.S)
     if not match:
@@ -18,7 +28,7 @@ def _json_from_text(text: str) -> dict:
 def _gemini_extract(text: str) -> dict | None:
     if not settings.gemini_api_key:
         return None
-    prompt = "Extract invoice data from the document. Return JSON only with customer_name, customer_email, customer_address, invoice_date, due_date, currency, payment_method, and items. Each item must contain description, quantity, unit_price, tax_rate. Do not invent missing values.\n\nDOCUMENT:\n" + text
+    prompt = "Extract invoice data from the document. Return JSON only with customer_name, customer_email, customer_address, invoice_date, due_date, currency, payment_method, and items. Each item must contain description, quantity, unit_price, and tax_rate. Always return tax_rate as a percentage number such as 18 for 18%, never as a decimal fraction such as 0.18. Do not invent missing values.\n\nDOCUMENT:\n" + text
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{settings.gemini_model}:generateContent"
     response = requests.post(url, params={"key": settings.gemini_api_key}, json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": {"temperature": 0, "responseMimeType": "application/json"}}, timeout=60)
     response.raise_for_status()
@@ -65,6 +75,7 @@ def extract_invoice_data(raw: bytes, filename: str) -> dict:
         data = _json_from_text(text)
     else:
         data = _gemini_extract(text) or _simple_extract(text)
+    data = _normalize_tax_rates(data)
     missing = REQUIRED - set(data)
     if missing: raise ValueError(f"Missing required fields: {', '.join(sorted(missing))}")
     return data

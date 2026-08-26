@@ -1,6 +1,6 @@
-Invoice for customer Rahul Sharma.
-Customer email is rahul@example.com.
-The customer purchased 2 units of Website Development Service at 15000 rupees per unit.
+Invoice for customer Amit Mehta.
+Customer email is amit@example.com.
+The customer purchased 1 unit of Office Chair at 8500 rupees per unit and 2 units of LED Desk Lamp at 1800 rupees per unit.
 GST tax rate is 18 percent.
-Invoice date is 2026-08-20 and payment is due on 2026-09-19.
+Invoice date is 2026-08-26 and payment is due on 2026-09-25.
 Currency is INR.

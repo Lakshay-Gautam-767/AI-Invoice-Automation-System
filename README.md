@@ -203,9 +203,15 @@ Send a `POST` request to `/api/v1/invoices` with the following body:
   "payment_method": "UPI",
   "items": [
     {
-      "description": "Website Development Service",
+      "description": "Wireless Keyboard",
       "quantity": 1,
-      "unit_price": 15000,
+      "unit_price": 2500,
+      "tax_rate": 18
+    },
+    {
+      "description": "Wireless Mouse",
+      "quantity": 1,
+      "unit_price": 1200,
       "tax_rate": 18
     }
   ]
@@ -215,9 +221,9 @@ Send a `POST` request to `/api/v1/invoices` with the following body:
 The backend calculates:
 
 ```text
-Subtotal:    INR 15,000.00
-Tax:         INR  2,700.00
-Grand Total: INR 17,700.00
+Subtotal:    INR  3,700.00
+Tax:         INR    666.00
+Grand Total: INR  4,366.00
 ```
 
 ## Process Uploaded Documents
@@ -233,9 +239,9 @@ For a structured text file, the content can be JSON:
   "currency": "INR",
   "items": [
     {
-      "description": "Graphic Design Service",
-      "quantity": 2,
-      "unit_price": 7500,
+      "description": "Bluetooth Speaker",
+      "quantity": 1,
+      "unit_price": 3500,
       "tax_rate": 18
     }
   ]
@@ -255,6 +261,20 @@ Validation includes required customer information, item presence, quantity and p
 After an invoice is created, the service generates a PDF containing the invoice number, dates, customer details, line items, tax values, subtotal, grand total, and payment method. The PDF can be downloaded through `/api/v1/invoices/{invoice_id}/pdf`.
 
 Generated files are stored locally in `storage/generated/`. In a production deployment, this can be replaced with object storage such as Amazon S3 or another managed file-storage service.
+
+## Reset Existing Invoice Data
+
+To remove all existing rows from both invoice tables before entering fresh demo data, execute the following commands in MySQL after selecting the application database:
+
+```sql
+USE invoice_db;
+SET FOREIGN_KEY_CHECKS = 0;
+TRUNCATE TABLE invoice_items;
+TRUNCATE TABLE invoices;
+SET FOREIGN_KEY_CHECKS = 1;
+```
+
+This clears the records and resets the auto-increment counters while keeping the table structure intact. Do not run these commands on production data unless a complete data backup has been taken.
 
 ## Testing
 
